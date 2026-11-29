@@ -22,10 +22,11 @@ Routine history lives in git; only record what is costly to rediscover.
 | 2026-11-20 | Upstream bumped to `1.0.51-cli`; wrapper version `1.0.51-cli.1` | 19 upstream CLI versions behind; new commands `journal-skip`, `rebuild`, `fetch` | 96060c1, tag `v1.0.51-cli` |
 | 2026-11-20 | Runtime deps pinned to upstream 1.0.51 (`chokidar` 6, `minimatch` 11, `octagonal-wheels` 0.1.56, `werift` 0.24.4) | `chokidar` and `werift` resolve at runtime, `minimatch` and `octagonal-wheels` are bundled — a stale pin silently ships older code | 96060c1 |
 | 2026-11-20 | `npm test` repointed from `bin/livesync-cli.js` to `bin/livesync-cli.cjs` | The generated launcher is CJS but the package is `"type": "module"`, so the test script always crashed | 96060c1 |
-| 2026-11-20 | npm publish of `1.0.51-cli.1` blocked — `NPM_TOKEN` revoked/expired | The tag was pushed and the GitHub Release created, but the registry rejects the token (HTTP 404 on the package `PUT`, 401 on `GET /-/whoami`). Publishing needs a fresh npm token | tag `v1.0.51-cli` |
+| 2026-11-20 | npm publish of `1.0.51-cli.1` initially blocked — `NPM_TOKEN` revoked/expired | The registry rejected the token (HTTP 404 on the package `PUT`, 401 on `GET /-/whoami`). Publishing moved to Trusted Publishing rather than rotating the token, since minting one needs the npm license key | tag `v1.0.51-cli` |
 | 2026-11-20 | Release workflow switched to npm Trusted Publishing (OIDC); `NPM_TOKEN` secret and `node-version: "22"` removed | Token expiry is a recurring blocker and minting a replacement needs the npm license key. OIDC needs npm CLI ≥ 11.5.1 — Node 22 ships npm 10.9.9, Node 26 ships 11.20.0 | 866f6be |
 | 2026-11-29 | Publish passes `--tag latest` explicitly | Every `-cli` version is a semver prerelease; npm 11+ throws "You must specify a tag using --tag when publishing a prerelease version" before any registry request. npm 10.9.9 had no such check, so the bump to Node 26 surfaced it | 76d289d |
 | 2026-11-29 | Actions bumped to `checkout@v7`, `setup-node@v7`, `action-gh-release@v3` | v4/v2 run on node20 and emit a deprecation warning; the v5+ majors run on node24. setup-node v7 also drops the dummy `NODE_AUTH_TOKEN` it used to inject into the environment | 76d289d |
+| 2026-11-29 | `1.0.51-cli.1` published to npm via Trusted Publishing | Provenance statement signed from GitHub Actions; `latest` now points at it. A dispatched run executes the workflow file at the dispatched ref, so the tag had to be moved onto the commit carrying the workflow fix | tag `v1.0.51-cli` |
 
 ## Do not record
 
