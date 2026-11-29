@@ -27,6 +27,8 @@ Routine history lives in git; only record what is costly to rediscover.
 | 2026-11-29 | Publish passes `--tag latest` explicitly | Every `-cli` version is a semver prerelease; npm 11+ throws "You must specify a tag using --tag when publishing a prerelease version" before any registry request. npm 10.9.9 had no such check, so the bump to Node 26 surfaced it | 76d289d |
 | 2026-11-29 | Actions bumped to `checkout@v7`, `setup-node@v7`, `action-gh-release@v3` | v4/v2 run on node20 and emit a deprecation warning; the v5+ majors run on node24. setup-node v7 also drops the dummy `NODE_AUTH_TOKEN` it used to inject into the environment | 76d289d |
 | 2026-11-29 | `1.0.51-cli.1` published to npm via Trusted Publishing | Provenance statement signed from GitHub Actions; `latest` now points at it. A dispatched run executes the workflow file at the dispatched ref, so the tag had to be moved onto the commit carrying the workflow fix | tag `v1.0.51-cli` |
+| 2026-11-29 | Upstream bumped to `1.0.52-cli`; wrapper version `1.0.52-cli.1` | Upstream added a dedicated `fetch` error for remote data in an unsupported E2EE format; CLI command surface unchanged, so no doc updates were needed | tag `v1.0.52-cli` |
+| 2026-11-29 | `octagonal-wheels` pinned to 0.1.57, matching upstream 1.0.52 | Bundled into `dist/` at build time from this repo's `node_modules` — a stale pin silently ships older code. Upstream also moved to `@vrtmrz/livesync-commonlib` 0.7.0, which is bundled from the upstream checkout and needs no pin here | tag `v1.0.52-cli` |
 
 ## Do not record
 
