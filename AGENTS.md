@@ -125,7 +125,7 @@ servers, skills, and runtimes used during development.
 
 ## Project rules
 
-_Always-injected_ — keep minimal. Everything else → `.agents/` files.
+*Always-injected* — keep minimal. Everything else → `.agents/` files.
 
 1. `upstream/` is a pinned git submodule of `vrtmrz/obsidian-livesync`. Never
    edit or commit files inside it — the pin is the upstream `*-cli` tag that
@@ -141,15 +141,20 @@ _Always-injected_ — keep minimal. Everything else → `.agents/` files.
    point.
 5. Releases are tag-driven: push `v*-cli` (e.g. `v1.0.51-cli`) and the
    `Release` workflow builds and publishes to npm. Published npm versions are
-   immutable — bump the `.N` suffix to republish.
-6. The publish step uses npm **Trusted Publishing** (GitHub Actions OIDC) —
+   immutable — bump the `.N` suffix to republish. Every `-cli` version is a
+   semver prerelease, so the publish must pass `--tag latest` explicitly:
+   npm 11+ refuses to publish a prerelease under the default tag.
+6. A dispatched run executes the workflow file *at the dispatched ref*. A tag
+   created before a workflow change keeps running the old workflow — land the
+   workflow change first, then move the tag onto it.
+7. The publish step uses npm **Trusted Publishing** (GitHub Actions OIDC) —
    no npm token is stored in this repo. It only succeeds once the npm-side
    Trusted Publisher entry exists for `jr2804` / `livesync-cli` / workflow
    `release.yml`; a new entry must complete its first publish within two days
    or it expires and must be recreated.
-7. This repo is a packaging layer: never patch upstream CLI behaviour. Fixes
+8. This repo is a packaging layer: never patch upstream CLI behaviour. Fixes
    belong upstream, then land here as a submodule bump.
-8. `skills/obsidian-vault-cli/SKILL.md` documents the CLI surface for agents.
+9. `skills/obsidian-vault-cli/SKILL.md` documents the CLI surface for agents.
    Update it in the same change whenever upstream adds, removes, or renames a
    command.
 
