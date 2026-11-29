@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "v*-cli"
+      - "v*-cli.*"
   workflow_dispatch:
 
 permissions:
