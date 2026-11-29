@@ -29,6 +29,8 @@ Routine history lives in git; only record what is costly to rediscover.
 | 2026-11-29 | `1.0.51-cli.1` published to npm via Trusted Publishing | Provenance statement signed from GitHub Actions; `latest` now points at it. A dispatched run executes the workflow file at the dispatched ref, so the tag had to be moved onto the commit carrying the workflow fix | tag `v1.0.51-cli` |
 | 2026-11-29 | Upstream bumped to `1.0.52-cli`; wrapper version `1.0.52-cli.1` | Upstream added a dedicated `fetch` error for remote data in an unsupported E2EE format; CLI command surface unchanged, so no doc updates were needed | tag `v1.0.52-cli` |
 | 2026-11-29 | `octagonal-wheels` pinned to 0.1.57, matching upstream 1.0.52 | Bundled into `dist/` at build time from this repo's `node_modules` — a stale pin silently ships older code. Upstream also moved to `@vrtmrz/livesync-commonlib` 0.7.0, which is bundled from the upstream checkout and needs no pin here | tag `v1.0.52-cli` |
+| 2026-11-29 | Release workflow now also triggers on `v*-cli.*` | The `v*-cli` glob requires the tag to end in `-cli`, so a wrapper-only release tag such as `v1.0.32-cli.1` never started the workflow and had to be published by hand-dispatch. `v1.0.32-cli.1` was in fact published that way | 92d1a19 |
+| 2026-11-29 | Upstream bumps are automated by a scheduled task (every 3 days) in T3 Code | The `upstream/` submodule is a shallow clone with an incomplete tag list and upstream tags each commit twice (`X` and `X-cli`), so the detection compares **commit SHAs** against `git ls-remote` rather than `git describe` or the local tag list. A new upstream tag therefore bumps, rebuilds, and publishes with no human in the loop | task `scheduled-task:99c20cc5-03a9-4626-ba6f-7ad2b596b1e4` |
 
 ## Do not record
 

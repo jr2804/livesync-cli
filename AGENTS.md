@@ -140,10 +140,12 @@ servers, skills, and runtimes used during development.
    Only `bin/livesync-cli.cjs` is tracked — it is the published npm entry
    point.
 5. Releases are tag-driven: push `v*-cli` (e.g. `v1.0.51-cli`) and the
-   `Release` workflow builds and publishes to npm. Published npm versions are
-   immutable — bump the `.N` suffix to republish. Every `-cli` version is a
-   semver prerelease, so the publish must pass `--tag latest` explicitly:
-   npm 11+ refuses to publish a prerelease under the default tag.
+   `Release` workflow builds and publishes to npm. A wrapper-only republish
+   of the same upstream tag uses the tag `vX-cli.N` (e.g. `v1.0.51-cli.2`);
+   the workflow triggers on both `v*-cli` and `v*-cli.*`. Published npm
+   versions are immutable — bump the `.N` suffix to republish. Every `-cli`
+   version is a semver prerelease, so the publish must pass `--tag latest`
+   explicitly: npm 11+ refuses to publish a prerelease under the default tag.
 6. A dispatched run executes the workflow file *at the dispatched ref*. A tag
    created before a workflow change keeps running the old workflow — land the
    workflow change first, then move the tag onto it.
