@@ -18,7 +18,7 @@ Kept compact — agents hallucinate less when they know where definitions live.
 | Submodule/version guard | `scripts/check-upstream.mjs` | `expectedTag`, `baseTag`, `expectedPlain` |
 | Published npm entry point | `bin/livesync-cli.cjs` | — |
 | Generated CJS launcher | `bin/livesync-cli.js` | — (build output, gitignored) |
-| Release pipeline | `.github/workflows/release.yml` | tag trigger `v*-cli`, secret `NPM_TOKEN` |
+| Release pipeline | `.github/workflows/release.yml` | tag triggers `v*-cli`, `v*-cli.*`; publishes via npm Trusted Publishing (OIDC), no secret |
 | Upstream CLI source | `upstream/src/apps/cli/` | `entrypoint.ts`, `vite.config.ts` |
 | Upstream CLI commands | `upstream/src/apps/cli/commands/` | `runCommand.ts`, `types.ts` |
 | Upstream CLI docs | `upstream/src/apps/cli/README.md` | — |
@@ -29,7 +29,8 @@ Kept compact — agents hallucinate less when they know where definitions live.
 
 - npm package version: `<upstream-tag>.N` — e.g. upstream `1.0.51-cli` →
   `1.0.51-cli.1`. `N` counts wrapper-only releases.
-- Git release tag: `v<upstream-tag>` — e.g. `v1.0.51-cli`.
+- Git release tag: `v<upstream-tag>` for a new upstream tag (e.g. `v1.0.51-cli`),
+  `v<upstream-tag>.<N>` for a wrapper-only republish (e.g. `v1.0.51-cli.2`).
 - SEA binary: `dist/livesync-cli-<version>-<platform>[-.exe]`.
 - Upstream tags that matter are `*-cli`; plain tags are the Obsidian plugin
   releases and point at the same commit as their `-cli` counterpart.

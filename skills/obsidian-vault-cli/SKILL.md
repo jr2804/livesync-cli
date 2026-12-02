@@ -1,7 +1,7 @@
 ---
 name: obsidian-vault-cli
 description: Use when reading, writing, listing, or managing files in an Obsidian vault synced by Self-hosted LiveSync via CouchDB. Uses the @jr2804/livesync-cli npm package.
-version: 3.2.0
+version: 3.3.0
 author: Jan Reimes
 license: MIT
 metadata:
@@ -100,8 +100,8 @@ livesync-cli ./my-vault mirror --vault /path/to/vault
 | `pull-rev <src> <dst> <rev>` | Pull specific revision | `livesync-cli ./db pull-rev "f.md" ./old.md 3-abcdef` |
 | `cat-rev <src> <rev>` | Read file at specific revision | `livesync-cli ./db cat-rev "notes/hello.md" 3-abcdef` |
 | `rm <path>` | Delete a file | `livesync-cli ./db rm "notes/old.md"` |
-| `info <path>` | Show file metadata | `livesync-cli ./db info "notes/hello.md"` |
-| `resolve <path> <rev>` | Resolve conflicts | `livesync-cli ./db resolve "f.md" 3-abcdef` |
+| `info <path>` | Show file metadata, plus `conflictCandidates` when the file has conflicts | `livesync-cli ./db info "notes/hello.md"` |
+| `resolve <path> <rev>` | Resolve conflicts by keeping `<rev>`; add `--vault` when the DB dir differs from the Vault | `livesync-cli ./db resolve "f.md" 3-abcdef` |
 
 ### Sync & Daemon
 
@@ -169,6 +169,12 @@ Vault path, CouchDB URL, database name, and credentials are stored in Vaultwarde
 - The `--settings` / `-s` flag lets you specify a custom settings file path.
 - Place a `.livesync/ignore` file in the vault root to exclude files from sync (supports `.gitignore`-style patterns).
 - The daemon responds to `SIGTERM` / `SIGINT` for graceful shutdown.
+- Conflict workflow: `info <path>` lists the conflict candidates (full revision IDs, `deleted: true` for a
+  logical deletion), `cat-rev` / `pull-rev` inspects a candidate, `resolve <path> <rev>` keeps one. `resolve`
+  exits 0 only when the kept revision is the sole remaining one; if the Vault write fails it still exits 0 —
+  rerun `mirror` to retry the file update.
+- Case-only renames (`Plan.md` → `plan.md`) with case-insensitive document IDs produce a conflict rather than a
+  rename: both spellings are kept, and `info` / `resolve` decide which one survives.
 
 ## Verification Checklist
 

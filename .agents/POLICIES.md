@@ -162,7 +162,10 @@ subdirectory MUST be listed in it.
 | Functional round-trip | see ONBOARDING → Gotchas | `put` / `cat` / `ls` / `mirror` against a temp DB |
 
 Upstream ships its own suites (`npm run test:unit --workspace self-hosted-livesync-cli`
-inside `upstream/`); run them when a bump changes upstream behaviour.
+inside `upstream/`); run them when a bump changes upstream behaviour. The
+`deploy/install` spec overrides `HOME`, so mise shims on `PATH` lose the trust
+store and fail with "config file is not trusted" — pass
+`MISE_TRUSTED_CONFIG_PATHS=$HOME/.config/mise/config.toml` for a clean run.
 
 ## Response format
 
