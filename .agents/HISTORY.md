@@ -33,6 +33,8 @@ Routine history lives in git; only record what is costly to rediscover.
 | 2026-11-29 | Upstream bumps are automated by a scheduled task (every 3 days) in T3 Code | The `upstream/` submodule is a shallow clone with an incomplete tag list and upstream tags each commit twice (`X` and `X-cli`), so the detection compares **commit SHAs** against `git ls-remote` rather than `git describe` or the local tag list. A new upstream tag therefore bumps, rebuilds, and publishes with no human in the loop | task `scheduled-task:99c20cc5-03a9-4626-ba6f-7ad2b596b1e4` |
 | 2026-12-02 | Upstream bumped to `1.0.53-cli`; wrapper version `1.0.53-cli.1` | Upstream extracted `info` and `resolve` into their own modules and added conflict-candidate reporting. The CLI command surface is unchanged, so `skills/obsidian-vault-cli/SKILL.md` needed only the new `info`/`resolve` behaviour notes | tag `v1.0.53-cli` |
 | 2026-12-02 | No dependency-pin change — upstream's CLI dependency set is identical at 1.0.53 | Only `@vrtmrz/livesync-commonlib` moved (0.7.0 → 0.8.1), and that is bundled from the upstream checkout, so no pin belongs here | tag `v1.0.53-cli` |
+| 2026-12-09 | Upstream bumped to `1.0.54-cli`; wrapper version `1.0.54-cli.1` | CLI source and command surface unchanged — only Obsidian-side fixes/improvements and localisation landed upstream. `@vrtmrz/livesync-commonlib` moved (0.8.1 → 0.9.1), bundled from the upstream checkout, so no pin belongs here | tag `v1.0.54-cli` |
+| 2026-12-09 | `minimatch` pin updated to `^11.0.10`, matching upstream 1.0.54 | Bundled into `dist/` at build time from this repo's `node_modules` — a stale pin silently ships older code | tag `v1.0.54-cli` |
 
 ## Do not record
 
