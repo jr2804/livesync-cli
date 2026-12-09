@@ -35,6 +35,7 @@ Routine history lives in git; only record what is costly to rediscover.
 | 2026-12-02 | No dependency-pin change — upstream's CLI dependency set is identical at 1.0.53 | Only `@vrtmrz/livesync-commonlib` moved (0.7.0 → 0.8.1), and that is bundled from the upstream checkout, so no pin belongs here | tag `v1.0.53-cli` |
 | 2026-12-09 | Upstream bumped to `1.0.54-cli`; wrapper version `1.0.54-cli.1` | CLI source and command surface unchanged — only Obsidian-side fixes/improvements and localisation landed upstream. `@vrtmrz/livesync-commonlib` moved (0.8.1 → 0.9.1), bundled from the upstream checkout, so no pin belongs here | tag `v1.0.54-cli` |
 | 2026-12-09 | `minimatch` pin updated to `^11.0.10`, matching upstream 1.0.54 | Bundled into `dist/` at build time from this repo's `node_modules` — a stale pin silently ships older code | tag `v1.0.54-cli` |
+| 2026-12-10 | Release workflow gained a `[skip release]` guard | Tag pushes do not reliably carry `head_commit`, so a preliminary job reads the tagged commit's message (`git log -1 --format=%B HEAD`) after checkout; `workflow_dispatch` always runs (canonical bypass) | 258c3ab |
 
 ## Do not record
 
