@@ -7,12 +7,44 @@ on:
       - "v*-cli.*"
   workflow_dispatch:
 
+# Append [skip release] to the last commit message to skip this workflow
+# (for this tag-driven workflow: the message of the commit the tag points at;
+# manual workflow_dispatch runs always run).
 permissions:
   contents: write
   id-token: write
 
 jobs:
+  skip-release-check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: check
+        name: Check tagged commit message for [skip release]
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
+            echo "workflow_dispatch always runs."
+            echo "skip=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          echo "Checking commit $(git log -1 --format=%H HEAD): $(git log -1 --format=%s HEAD)"
+          if git log -1 --format=%B HEAD | grep -Fq '[skip release]'; then
+            echo "Commit message contains [skip release]; skipping release."
+            echo "skip=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "skip=false" >> "${GITHUB_OUTPUT}"
+          fi
+
   release:
+    needs: skip-release-check
+    if: needs.skip-release-check.outputs.skip != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
