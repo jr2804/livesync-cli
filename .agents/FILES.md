@@ -18,7 +18,7 @@ Kept compact — agents hallucinate less when they know where definitions live.
 | Submodule/version guard | `scripts/check-upstream.mjs` | `expectedTag`, `baseTag`, `expectedPlain` |
 | Published npm entry point | `bin/livesync-cli.cjs` | — |
 | Generated CJS launcher | `bin/livesync-cli.js` | — (build output, gitignored) |
-| Release pipeline | `.github/workflows/release.yml` | tag triggers `v*-cli`, `v*-cli.*`; publishes via npm Trusted Publishing (OIDC), no secret |
+| Release pipeline | `.github/workflows/release.yml` | tag triggers `v*-cli`, `v*-cli.*`; publishes via npm Trusted Publishing (OIDC), no secret; `[skip release]` guard job resolves the tagged commit's message after checkout |
 | Upstream CLI source | `upstream/src/apps/cli/` | `entrypoint.ts`, `vite.config.ts` |
 | Upstream CLI commands | `upstream/src/apps/cli/commands/` | `runCommand.ts`, `types.ts` |
 | Upstream CLI docs | `upstream/src/apps/cli/README.md` | — |

@@ -146,6 +146,10 @@ servers, skills, and runtimes used during development.
    versions are immutable — bump the `.N` suffix to republish. Every `-cli`
    version is a semver prerelease, so the publish must pass `--tag latest`
    explicitly: npm 11+ refuses to publish a prerelease under the default tag.
+   Append `[skip release]` to the tagged commit's message to skip that
+   release entirely; manual `workflow_dispatch` runs always run. The guard
+   resolves the tagged commit after checkout, not
+   `github.event.head_commit`, which tag pushes do not reliably carry.
 6. A dispatched run executes the workflow file *at the dispatched ref*. A tag
    created before a workflow change keeps running the old workflow — land the
    workflow change first, then move the tag onto it.
