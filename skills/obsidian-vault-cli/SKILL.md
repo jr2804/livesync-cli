@@ -1,7 +1,7 @@
 ---
 name: obsidian-vault-cli
 description: Use when reading, writing, listing, or managing files in an Obsidian vault synced by Self-hosted LiveSync via CouchDB. Uses the @jr2804/livesync-cli npm package.
-version: 3.3.0
+version: 3.4.0
 author: Jan Reimes
 license: MIT
 metadata:
@@ -112,8 +112,11 @@ livesync-cli ./my-vault mirror --vault /path/to/vault
 | `daemon --interval <N>` | Polling mode | `livesync-cli ./db daemon --interval 30` |
 | `mirror` | Mirror DB ↔ filesystem | `livesync-cli ./db mirror --vault /vault` |
 | `journal-skip <journal-key>` | Skip a stuck Object Storage Journal and resume replication | `livesync-cli ./db journal-skip 7-docs.jsonl.gz` |
+| `journal-rescan <send\|receive>` | Check for missed Object Storage Journal changes while keeping local transfer history. `send` receives normally first, then sends revisions absent from both histories; `receive` lists all retained remote Journals and receives only unprocessed ones (respecting explicit skips, sending nothing). Can take time on a large database or bucket; does not scan or write Vault files | `livesync-cli ./db --vault /vault journal-rescan send` |
+| `journal-reset <send\|receive\|both> --force` | Clear local Object Storage Journal transfer records for the next sync (no transfer happens; remote objects untouched; cannot restore Journals no longer available). `send` clears the local send position/sent revisions and names, `receive` clears received revisions/names and the previous listing time, `both` clears the entire checkpoint including the Journal epoch | `livesync-cli ./db --vault /vault journal-reset receive --force` |
 | `rebuild --force` | Rebuild local + remote databases from the Vault | `livesync-cli ./db rebuild --force --vault /vault` |
-| `fetch --force` | Replace the local database with remote state | `livesync-cli ./db fetch --force --vault /vault` |
+| `fetch --force` | Replace the local database with remote state, then reflect it to the Vault | `livesync-cli ./db fetch --force --vault /vault` |
+| `fetch-fast --force [--delete-remote-deleted]` | Replace the local database using Fast Fetch (CouchDB streams unless **Use Internal API** is enabled; other transports fall back to Standard Fetch), then reflect it to the Vault. By default a local file paired with a logical deletion is kept; `--delete-remote-deleted` (fetch-fast only) removes Vault files with a retained, conflict-free logical deletion — back up local edits first, it can remove files with newer unsynchronised changes. A missing database entry alone never authorises deletion | `livesync-cli ./db fetch-fast --force --vault /vault` |
 
 ### Remote Management
 
@@ -157,10 +160,19 @@ Vault path, CouchDB URL, database name, and credentials are stored in Vaultwarde
 3. **Path obfuscation mismatch** — if the vault uses path obfuscation but `usePathObfuscation` is not set, the daemon reports success but writes 0-byte files.
 4. **Database directory not initialized** — the first `sync` or `daemon` run creates the PouchDB database. If the directory doesn't exist, create it first.
 5. **CouchDB URL not reachable** — the default `.env` URL may only resolve inside the Docker network. Use the external URL when connecting from outside.
-6. **Interrupted `fetch` / `rebuild`** — leaves a record in `<db-path>/.livesync/reconstruction.json`, and ordinary
+6. **Interrupted `fetch` / `fetch-fast` / `rebuild`** — leaves a record in `<db-path>/.livesync/reconstruction.json`, and ordinary
    sync/mutating commands stop while it is pending. Retry the *same* command with `--force` and the same paths; do
-   not delete the record.
+   not delete the record. For an interrupted `fetch-fast`, repeat `fetch-fast --force`; only repeat
+   `--delete-remote-deleted` if the remaining deletions should still be applied — files already removed stay removed.
 7. **`sync` stops at a Journal** — retry with `--debug` to see the Journal key, then `journal-skip <journal-key>` to skip that exact stuck Journal and resume.
+8. **Missed Object Storage Journal changes** — `journal-rescan send|receive` checks for missed changes while keeping
+   transfer history (use the same `--vault` path as `sync` so the CLI opens the same local history; run one CLI
+   process at a time per database). `journal-reset <send|receive|both> --force` clears local Journal history for the
+   next sync instead — it transfers nothing and leaves remote objects untouched.
+9. **`fetch-fast` deletions** — by default, local files paired with a logical deletion are kept. Only
+   `--delete-remote-deleted` applies them, and it can remove files with newer unsynchronised changes — back up first.
+   Each `fetch-fast` invocation downloads from the beginning; retries within one streaming transfer can resume from
+   its last saved checkpoint.
 
 ## Tips
 
@@ -169,6 +181,10 @@ Vault path, CouchDB URL, database name, and credentials are stored in Vaultwarde
 - The `--settings` / `-s` flag lets you specify a custom settings file path.
 - Place a `.livesync/ignore` file in the vault root to exclude files from sync (supports `.gitignore`-style patterns).
 - The daemon responds to `SIGTERM` / `SIGINT` for graceful shutdown.
+- `--vault` / `-V` also selects the Vault path for Journal commands (`journal-rescan` / `journal-reset`) so the CLI
+  opens the same local history as `sync`. `--force` confirms database replacement for `rebuild`, `fetch`, and
+  `fetch-fast`, clears local history for `journal-reset` (rejected on `journal-rescan`), or overwrites an existing
+  file for `init-settings`. `--delete-remote-deleted` is valid only with `fetch-fast`.
 - Conflict workflow: `info <path>` lists the conflict candidates (full revision IDs, `deleted: true` for a
   logical deletion), `cat-rev` / `pull-rev` inspects a candidate, `resolve <path> <rev>` keeps one. `resolve`
   exits 0 only when the kept revision is the sole remaining one; if the Vault write fails it still exits 0 —
