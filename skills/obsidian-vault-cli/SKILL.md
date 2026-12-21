@@ -1,7 +1,7 @@
 ---
 name: obsidian-vault-cli
 description: Use when reading, writing, listing, or managing files in an Obsidian vault synced by Self-hosted LiveSync via CouchDB. Uses the @jr2804/livesync-cli npm package.
-version: 3.4.0
+version: 3.5.0
 author: Jan Reimes
 license: MIT
 metadata:
@@ -109,6 +109,7 @@ livesync-cli ./my-vault mirror --vault /path/to/vault
 |---------|-------------|---------|
 | `sync` | One replication cycle | `livesync-cli ./db sync` |
 | `daemon` | Continuous sync (default) | `livesync-cli ./db daemon --vault /vault` |
+| `daemon` / `mirror` `--ignore-offline-deletion-limit` | Allow the start-up scan to record every missing Vault file as deleted for this invocation only (default limit: at most 10, or a tenth of tracked files when more). Use only after checking the Vault folder and missing paths (`--verbose` logs each) | `livesync-cli ./db --vault /vault --ignore-offline-deletion-limit mirror` |
 | `daemon --interval <N>` | Polling mode | `livesync-cli ./db daemon --interval 30` |
 | `mirror` | Mirror DB ↔ filesystem | `livesync-cli ./db mirror --vault /vault` |
 | `journal-skip <journal-key>` | Skip a stuck Object Storage Journal and resume replication | `livesync-cli ./db journal-skip 7-docs.jsonl.gz` |
@@ -173,6 +174,12 @@ Vault path, CouchDB URL, database name, and credentials are stored in Vaultwarde
    `--delete-remote-deleted` applies them, and it can remove files with newer unsynchronised changes — back up first.
    Each `fetch-fast` invocation downloads from the beginning; retries within one streaming transfer can resume from
    its last saved checkpoint.
+10. **Many Vault files missing at start-up** — `daemon` and `mirror` scan the Vault against the local database on
+    start. If more files are missing than the limit (at most 10, or a tenth of tracked files when more), the scan
+    stops and exits `1` without recording anything; the notice names the first ten paths, and `--verbose` logs every
+    path (`Offline deletion not recorded: <path>`). Bring back files missing by mistake, or run the command once with
+    `--ignore-offline-deletion-limit` if the deletions were intentional. The option applies to that invocation only,
+    is never saved to settings, and must not be put in service units or unattended scripts.
 
 ## Tips
 
@@ -184,7 +191,8 @@ Vault path, CouchDB URL, database name, and credentials are stored in Vaultwarde
 - `--vault` / `-V` also selects the Vault path for Journal commands (`journal-rescan` / `journal-reset`) so the CLI
   opens the same local history as `sync`. `--force` confirms database replacement for `rebuild`, `fetch`, and
   `fetch-fast`, clears local history for `journal-reset` (rejected on `journal-rescan`), or overwrites an existing
-  file for `init-settings`. `--delete-remote-deleted` is valid only with `fetch-fast`.
+  file for `init-settings`. `--delete-remote-deleted` is valid only with `fetch-fast`;
+  `--ignore-offline-deletion-limit` is valid only with `daemon` and `mirror`.
 - Conflict workflow: `info <path>` lists the conflict candidates (full revision IDs, `deleted: true` for a
   logical deletion), `cat-rev` / `pull-rev` inspects a candidate, `resolve <path> <rev>` keeps one. `resolve`
   exits 0 only when the kept revision is the sole remaining one; if the Vault write fails it still exits 0 —
